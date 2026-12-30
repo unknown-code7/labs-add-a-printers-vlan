@@ -1,0 +1,145 @@
+Create VLAN 40 (Printers) and put Gi1/0/6 in it.
+Add an SVI at 10.0.40.1.
+
+sw1>en
+sw1#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw1(config)#vlan 40
+sw1(config-vlan)#name Printers
+sw1(config-vlan)#ex
+sw1(config)#int g1/0/6
+sw1(config-if)#ex
+sw1(config)#vlan 40
+sw1(config-vlan)#ex
+sw1(config)#int g1/0/6
+sw1(config-if)#switchport access vlan 40
+sw1(config-if)#int vlan 40
+sw1(config-if)#ex
+sw1(config)#int vlan 40
+sw1(config-if)#ip address 10.0.40.1 255.255.255.0
+sw1(config-if)#no sh
+*Dec 29 23:49:19.502: %LINK-3-UPDOWN: Interface Vlan40, changed state to up
+*Dec 29 23:49:19.502: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan40, changed state to up
+sw1(config-if)#ex
+sw1(config)# 
+
+Printer's infos
+
+student@prn1:~$ ip a
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether 02:00:5e:10:00:06 brd ff:ff:ff:ff:ff:ff
+    inet 10.0.40.10/24 brd 10.0.40.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::1/64 scope link
+       valid_lft forever preferred_lft forever
+student@prn1:~$ 
+
+Pinging the Printer
+
+C:\Users\Administrator>ping 10.0.40.10
+ 
+Pinging 10.0.40.10 with 32 bytes of data:
+Reply from 10.0.40.10: bytes=32 time=1ms TTL=127
+Reply from 10.0.40.10: bytes=32 time=1ms TTL=127
+Reply from 10.0.40.10: bytes=32 time=1ms TTL=127
+Reply from 10.0.40.10: bytes=32 time=1ms TTL=127
+ 
+Ping statistics for 10.0.40.10:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 1ms, Maximum = 1ms, Average = 1ms
+ 
+C:\Users\Administrator>
+
+sw1#show ip int brief
+Interface              IP-Address      OK? Method Status                Protocol
+Vlan1                  unassigned      YES unset  administratively down down
+Vlan10                 10.0.10.1       YES manual up                    up
+Vlan20                 10.0.20.1       YES manual up                    up
+Vlan30                 10.0.30.1       YES manual up                    up
+Vlan40                 10.0.40.1       YES manual up                    up
+GigabitEthernet1/0/1   unassigned      YES unset  up                    up
+GigabitEthernet1/0/2   unassigned      YES unset  up                    up
+GigabitEthernet1/0/3   unassigned      YES unset  up                    up
+GigabitEthernet1/0/4   unassigned      YES unset  up                    up
+GigabitEthernet1/0/5   unassigned      YES unset  up                    up
+GigabitEthernet1/0/6   unassigned      YES unset  up                    up
+GigabitEthernet1/0/7   unassigned      YES unset  down                  down
+GigabitEthernet1/0/8   unassigned      YES unset  down                  down
+GigabitEthernet1/0/9   unassigned      YES unset  down                  down
+GigabitEthernet1/0/10  unassigned      YES unset  down                  down
+GigabitEthernet1/0/11  unassigned      YES unset  down                  down
+GigabitEthernet1/0/12  unassigned      YES unset  down                  down
+GigabitEthernet1/0/13  unassigned      YES unset  down                  down
+GigabitEthernet1/0/14  unassigned      YES unset  down                  down
+GigabitEthernet1/0/15  unassigned      YES unset  down                  down
+GigabitEthernet1/0/16  unassigned      YES unset  down                  down
+GigabitEthernet1/0/17  unassigned      YES unset  down                  down
+GigabitEthernet1/0/18  unassigned      YES unset  down                  down
+--More-- 
+
+Insert a deny for the Printers subnet above the final permit in GUEST-IN.
+
+sw1#
+sw1#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw1(config)#acces?
+access-list
+ 
+sw1(config)#ip access-list extended GUEST-IN 35 deny ip any 10.0.40.0 0.0.0.255
+                                             ^
+% Invalid input detected at '^' marker.
+ 
+sw1(config)#ip access-list extended GUEST-IN
+sw1(config-ext-nacl)#35 deny ip any 10.0.40.0 0.0.0.255
+sw1(config-ext-nacl)# 
+
+
+C:\Users\Administrator>ping 10.0.40.10
+ 
+Pinging 10.0.40.10 with 32 bytes of data:
+Reply from 10.0.20.1: Destination host unreachable.
+Reply from 10.0.20.1: Destination host unreachable.
+Reply from 10.0.20.1: Destination host unreachable.
+Reply from 10.0.20.1: Destination host unreachable.
+ 
+Ping statistics for 10.0.40.10:
+    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),
+ 
+C:\Users\Administrator>
+
+
+Web server info
+
+student@srv1:~$ ip a
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether 02:00:5e:10:00:05 brd ff:ff:ff:ff:ff:ff
+    inet 10.0.30.10/24 brd 10.0.30.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::1/64 scope link
+       valid_lft forever preferred_lft forever
+student@srv1:~$ 
+
+student@guest2:~$ curl -I 10.0.30.10
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+Date: Wed, 30 Dec 2026 00:10:23 GMT
+Content-Type: text/html
+Content-Length: 162
+Connection: keep-alive
+ETag: "158a3283-a2"
+Accept-Ranges: bytes
+ 
+student@guest2:~$ 

@@ -1,0 +1,15 @@
+{
+  "format": "serveracademy",
+  "formatVersion": 1,
+  "kind": "switch-lab",
+  "scope": "vlan-add-printers",
+  "title": "Add a Printers VLAN",
+  "createdAt": "2026-12-30T00:22:56.607Z",
+  "app": "Server Academy",
+  "state": [
+    "lab",
+    "tasks",
+    "tasksSkipped"
+  ],
+  "files": []
+}
